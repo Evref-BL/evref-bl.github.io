@@ -2,6 +2,7 @@
 title: "The pharo-agent plugin: Pharo for your coding agent, in one install"
 description: What an agent plugin is, and how the pharo-agent plugin brings Pharo MCP, PLexus and their guidance to Claude Code and Codex in one install.
 date: 2026-11-24
+updated: 2026-11-30
 kind: project
 tags: [pharo, agentic, pharo-agent]
 authors: [gabriel-darbord]
@@ -26,16 +27,15 @@ The plugin runs no code of its own. Everything it does, PLexus and Pharo MCP do.
 
 ## From the agent to the image: every layer
 
-Here is how the pieces fit together, from the agent down to the Pharo images. The plugin's box is what it installs; PLexus brings pharo-launcher-mcp with it. Everything below the agent host runs on the host's machine: PLexus as its subprocess, and Pharo MCP inside each image.
+Here is how the pieces fit together, from the agent down to the Pharo images. The plugin's box is what it installs. Everything below the agent host runs on the host's machine: PLexus as its subprocess, and Pharo MCP inside each image.
 
-![From the agent to the image: the agent host reads the plugin's skills and talks to PLexus over stdio; PLexus uses pharo-launcher-mcp as a library and talks to Pharo MCP, inside the Pharo image, over Streamable HTTP; pharo-launcher-mcp creates, starts, stops and deletes the image.](../../assets/posts/pharo-agent-plugin/agent-to-image.drawio.svg)
+![From the agent to the image: the agent host reads the plugin's skills and talks to PLexus over stdio; PLexus talks to Pharo MCP, inside the Pharo image, over Streamable HTTP, and creates, starts, stops and deletes the image.](../../assets/posts/pharo-agent-plugin/agent-to-image.drawio.svg)
 
 | Layer | What it does |
 | --- | --- |
 | **Agent host** | Calls the model, starts PLexus, and sends it the tool calls the model asks for. |
 | **Skills** | Tell the agent how to work in Pharo, and which tool fits a task. |
-| **PLexus** | Manages the images, and forwards each call for an image to that image. |
-| **pharo-launcher-mcp** | Drives [Pharo Launcher](https://pharo-project.github.io/pharo-launcher/), which provides the image templates and the virtual machines. |
+| **PLexus** | Manages the images, from the templates and virtual machines it downloads, and forwards each call for an image to that image. |
 | **Pharo MCP** | Runs inside each image, and answers the calls through the Pharo IDE, such as its compiler, refactorings and tests. |
 
 Each plugin release pins one release of PLexus and one of Pharo MCP, which were tested together. The images PLexus creates hold that release of Pharo MCP, and the plugin's skills are copied from it, so the guidance always matches the tools.
@@ -56,7 +56,7 @@ The agent chooses its steps on its own, each a tool call or a skill. None of the
 
 ## Installing
 
-You need [Node.js](https://nodejs.org/) and [Pharo Launcher](https://pharo-project.github.io/pharo-launcher/) on your machine. The plugin's [README](https://github.com/Evref-BL/pharo-agent-plugin#readme) gives the versions it needs and the current instructions for each agent host.
+You only need [Node.js](https://nodejs.org/) on your machine. The plugin's [README](https://github.com/Evref-BL/pharo-agent-plugin#readme) gives the versions it needs and the current instructions for each agent host.
 
 In Claude Code, add the marketplace and install the plugin:
 
@@ -84,7 +84,7 @@ Codex installs the plugin from the same repository. OpenCode has no plugins of t
 
 ## Tell us what you need
 
-The tools change as we learn how agents use them, and your experience helps. When a tool failed, misled the agent or needed a workaround, the agent offers once to run the plugin's feedback skill. The skill has it look back over the session's tool calls, draft issues for the tools' maintainers, check that they were not already reported, and file only the ones you name. You can also open issues directly in the repositories of [the plugin](https://github.com/Evref-BL/pharo-agent-plugin/issues), [PLexus](https://github.com/Evref-BL/PLexus/issues), [pharo-launcher-mcp](https://github.com/Evref-BL/pharo-launcher-mcp/issues) and [Pharo MCP](https://github.com/Evref-BL/MCP/issues).
+The tools change as we learn how agents use them, and your experience helps. When a tool failed, misled the agent or needed a workaround, the agent offers once to run the plugin's feedback skill. The skill has it look back over the session's tool calls, draft issues for the tools' maintainers, check that they were not already reported, and file only the ones you name. You can also open issues directly in the repositories of [the plugin](https://github.com/Evref-BL/pharo-agent-plugin/issues), [PLexus](https://github.com/Evref-BL/PLexus/issues) and [Pharo MCP](https://github.com/Evref-BL/MCP/issues).
 
 ## Learn more
 
