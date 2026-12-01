@@ -2,6 +2,7 @@
 title: "PLexus: as many Pharo images as your agent needs"
 description: Why one Pharo image is not enough for an AI agent, and how PLexus creates, starts, stops and deletes images with Pharo MCP inside, and gives the agent all their tools through a single server.
 date: 2026-11-24
+updated: 2026-12-01
 kind: project
 tags: [pharo, agentic, plexus]
 authors: [gabriel-darbord]
@@ -71,18 +72,17 @@ So the agent can do the whole cycle on its own: create an image for its task, st
 
 Here is how the pieces fit together, from the agent down to the images:
 
-![From the agent to the image: the agent host talks to PLexus over stdio; PLexus uses pharo-launcher-mcp as a library and talks to Pharo MCP, inside the Pharo image, over Streamable HTTP; pharo-launcher-mcp creates, starts, stops and deletes the image.](../../assets/posts/plexus/agent-to-image.drawio.svg)
+![From the agent to the image: the agent host talks to PLexus over stdio; PLexus talks to Pharo MCP, inside the Pharo image, over Streamable HTTP, and creates, starts, stops and deletes the image.](../../assets/posts/plexus/agent-to-image.drawio.svg)
 
 - The **agent host** launches PLexus as a subprocess, and exchanges MCP messages with it through its standard input and output (stdio).
-- **PLexus** decides what to do: manage an image itself, or forward a call to one.
-- **[pharo-launcher-mcp](https://github.com/Evref-BL/pharo-launcher-mcp)**, a library PLexus uses, drives [Pharo Launcher](https://pharo-project.github.io/pharo-launcher/): its templates, its virtual machines, and the processes that run images.
+- **PLexus** decides what to do: manage an image itself, or forward a call to one. To manage images, it downloads their templates and virtual machines, and starts and stops the processes that run them.
 - **Pharo MCP**, inside each running image, answers the calls PLexus forwards to it, over Streamable HTTP.
 
 ## How PLexus works
 
 A few design choices shape how PLexus behaves.
 
-**Images come from Pharo Launcher's templates.** The same templates you see in Pharo Launcher, the official Pharo versions, Moose and others, are the ones PLexus offers. The first time an image is created from a template, PLexus builds a **base**: the template with the Pharo MCP release that PLexus pins, loaded and saved. So the first create is slow. Later creates from the same template, with the same Pharo MCP release, copy that base and are fast, as if served from a cache. From the command line or the library, an image can instead be built by a script of your own, for example to load Pharo MCP from your own checkout.
+**Images come from Pharo Launcher's templates.** PLexus reads the catalog that [Pharo Launcher](https://pharo-project.github.io/pharo-launcher/) publishes, so it offers the same templates, the official Pharo versions, Moose and others, without Pharo Launcher installed. It downloads the virtual machine each image needs from files.pharo.org, as Pharo Launcher does. The first time an image is created from a template, PLexus builds a **base**: the template with the Pharo MCP release that PLexus pins, loaded and saved. So the first create is slow. Later creates from the same template, with the same Pharo MCP release, copy that base and are fast, as if served from a cache. From the command line or the library, an image can instead be built by a script of your own, for example to load Pharo MCP from your own checkout.
 
 **PLexus remembers nothing that can change behind its back.** An image is a directory, and it exists as long as that directory does. A running image is a process, and it runs as long as that process does. Each time it is asked, PLexus looks at the directories and at the running processes, rather than at a record it kept. So an answer is never older than the call that gave it: if you stop an image yourself, or if it crashes, the next call sees it.
 
@@ -106,13 +106,12 @@ PLexus is a [Node.js](https://nodejs.org/) package, [`@evref-bl/plexus`](https:/
 - **As a command line**, with `plexus image create`, `start`, `stop` and the others, whose results are JSON, for your own scripts.
 - **As a library**, in a Node.js program of your own.
 
-You need Node.js and Pharo Launcher installed. The [README](https://github.com/Evref-BL/PLexus#readme) gives the versions, and the [commands page](https://github.com/Evref-BL/PLexus/blob/main/docs/commands.md) every command and what each one answers.
+You only need Node.js installed: PLexus downloads the templates and the virtual machines itself. The [README](https://github.com/Evref-BL/PLexus#readme) gives the versions, and the [commands page](https://github.com/Evref-BL/PLexus/blob/main/docs/commands.md) every command and what each one answers.
 
-If you use Claude Code or Codex, you do not need to set PLexus up yourself: the next post presents [the pharo-agent plugin](/posts/pharo-agent-plugin/), which installs PLexus along with everything else in one step.
+If you use Claude Code, Codex or OpenCode, you do not need to set PLexus up yourself: the next post presents [the pharo-agent plugin](/posts/pharo-agent-plugin/), which sets PLexus up along with everything else in one step.
 
 ## Learn more
 
 - [PLexus on GitHub](https://github.com/Evref-BL/PLexus), with its README and documentation
-- [pharo-launcher-mcp on GitHub](https://github.com/Evref-BL/pharo-launcher-mcp)
-- [Pharo Launcher](https://pharo-project.github.io/pharo-launcher/)
+- [Pharo Launcher](https://pharo-project.github.io/pharo-launcher/), whose templates PLexus offers
 - The first post of this series: [Pharo MCP](/posts/pharo-mcp/)
