@@ -1,6 +1,6 @@
 ---
 title: "The pharo-agent plugin: Pharo for your coding agent, in one install"
-description: What an agent plugin is, and how the pharo-agent plugin brings Pharo MCP, PLexus and their guidance to Claude Code and Codex in one install.
+description: What an agent plugin is, and how the pharo-agent plugin brings Pharo MCP, PLexus and their guidance to Claude Code, Codex and OpenCode in one install.
 date: 2026-11-24
 updated: 2026-12-01
 kind: project
@@ -23,7 +23,7 @@ The pharo-agent plugin carries two things:
 - **One MCP server**: PLexus, from the plugin's own dependencies. The agent host starts it as a stdio server, and the agent gets its tools.
 - **Skills**: the [guidance for agents](/posts/pharo-mcp/#guidance-for-agents) that Pharo MCP ships, and a skill to report problems with the tools.
 
-The plugin runs no code of its own. Everything it does, PLexus and Pharo MCP do.
+In Claude Code, the plugin runs no code of its own: everything it does, PLexus and Pharo MCP do.
 
 ## From the agent to the image: every layer
 
@@ -45,11 +45,11 @@ Each plugin release pins one release of PLexus and one of Pharo MCP, which were 
 Say you ask the agent to fix a failing test in your Pharo project. Here is what it may do, with nothing set up beforehand:
 
 1. It reads the Pharo guide, which tells it how to proceed.
-2. It creates an image for the fix from a Pharo template, and starts it with its window open.
+2. It creates an image for the fix from a Pharo template, which starts it in the background, without a window.
 3. It loads your project into the image, from your Git checkout.
 4. It runs the failing test, reads the code involved, and finds its senders.
 5. It fixes the method. Pharo compiles it, and the agent runs the tests again.
-6. You can review the fix in the image, and commit it with Iceberg.
+6. It writes the fix to your checkout, where you review it and commit it.
 7. The agent stops and deletes the image.
 
 The agent chooses its steps on its own, each a tool call or a skill. None of them needs a port, a path to an image or a configuration change from you.
@@ -65,22 +65,21 @@ In Claude Code, add the marketplace and install the plugin:
 /plugin install pharo-agent@evref-bl
 ```
 
-The plugin is best enabled only in the projects where you work with Pharo, so that your other projects and conversations do not get its tools. For that, add these lines to the project's `.claude/settings.json`, which bring the marketplace with them:
+Installing writes nothing into your project: no configuration file, no copied guidance. The plugin is best enabled only in the projects where you work with Pharo, so that your other projects and conversations do not get its tools. For that, install it for the project, in each clone, from a shell:
 
-```json
-{
-  "extraKnownMarketplaces": {
-    "evref-bl": {
-      "source": { "source": "git", "url": "https://github.com/Evref-BL/pharo-agent-plugin.git" }
-    }
-  },
-  "enabledPlugins": { "pharo-agent@evref-bl": true }
-}
+```sh
+claude plugin marketplace add Evref-BL/pharo-agent-plugin
+claude plugin install pharo-agent@evref-bl --scope project
 ```
 
-The plugin itself writes nothing into your project: no configuration file, no copied guidance.
+Codex and OpenCode do not take the whole plugin, so its installer writes what each needs into the project instead: the skills, and the server entry that runs PLexus. Run it in the project:
 
-Codex installs the plugin from the same repository. OpenCode has no plugins of this kind, but it can run PLexus as an MCP server directly; the README shows how.
+```sh
+npx --yes @evref-bl/pharo-agent@latest install --host codex
+npx --yes @evref-bl/pharo-agent@latest install --host opencode
+```
+
+Committed, these files give every clone the same setup. The README says what each host needs beyond that.
 
 ## Tell us what you need
 

@@ -108,7 +108,7 @@ PLexus is a [Node.js](https://nodejs.org/) package, [`@evref-bl/plexus`](https:/
 
 You only need Node.js installed: PLexus downloads the templates and the virtual machines itself. The [README](https://github.com/Evref-BL/PLexus#readme) gives the versions, and the [commands page](https://github.com/Evref-BL/PLexus/blob/main/docs/commands.md) every command and what each one answers.
 
-If you use Claude Code or Codex, you do not need to set PLexus up yourself: the next post presents [the pharo-agent plugin](/posts/pharo-agent-plugin/), which installs PLexus along with everything else in one step.
+If you use Claude Code, Codex or OpenCode, you do not need to set PLexus up yourself: the next post presents [the pharo-agent plugin](/posts/pharo-agent-plugin/), which sets PLexus up along with everything else in one step.
 
 ## Learn more
 
