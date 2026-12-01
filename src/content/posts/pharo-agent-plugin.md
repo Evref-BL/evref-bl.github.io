@@ -2,7 +2,7 @@
 title: "The pharo-agent plugin: Pharo for your coding agent, in one install"
 description: What an agent plugin is, and how the pharo-agent plugin brings Pharo MCP, PLexus and their guidance to Claude Code and Codex in one install.
 date: 2026-11-24
-updated: 2026-11-30
+updated: 2026-12-01
 kind: project
 tags: [pharo, agentic, pharo-agent]
 authors: [gabriel-darbord]

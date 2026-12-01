@@ -2,7 +2,7 @@
 title: "PLexus: as many Pharo images as your agent needs"
 description: Why one Pharo image is not enough for an AI agent, and how PLexus creates, starts, stops and deletes images with Pharo MCP inside, and gives the agent all their tools through a single server.
 date: 2026-11-24
-updated: 2026-11-30
+updated: 2026-12-01
 kind: project
 tags: [pharo, agentic, plexus]
 authors: [gabriel-darbord]
