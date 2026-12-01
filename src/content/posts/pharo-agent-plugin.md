@@ -45,11 +45,11 @@ Each plugin release pins one release of PLexus and one of Pharo MCP, which were 
 Say you ask the agent to fix a failing test in your Pharo project. Here is what it may do, with nothing set up beforehand:
 
 1. It reads the Pharo guide, which tells it how to proceed.
-2. It creates an image for the fix from a Pharo template, which starts it in the background, without a window.
+2. It creates an image for the fix from a Pharo template, and starts it, in the background or with its window open, as you prefer.
 3. It loads your project into the image, from your Git checkout.
 4. It runs the failing test, reads the code involved, and finds its senders.
 5. It fixes the method. Pharo compiles it, and the agent runs the tests again.
-6. It writes the fix to your checkout, where you review it and commit it.
+6. You review the fix and commit it, in the image with Iceberg, or in your checkout once the agent has written the fix there.
 7. The agent stops and deletes the image.
 
 The agent chooses its steps on its own, each a tool call or a skill. None of them needs a port, a path to an image or a configuration change from you.
