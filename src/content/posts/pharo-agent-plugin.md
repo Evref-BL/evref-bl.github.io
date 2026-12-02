@@ -2,7 +2,7 @@
 title: "The pharo-agent plugin: Pharo for your coding agent, in one install"
 description: What an agent plugin is, and how the pharo-agent plugin brings Pharo MCP, PLexus and their guidance to Claude Code, Codex and OpenCode in one install.
 date: 2026-11-24
-updated: 2026-12-01
+updated: 2026-12-02
 kind: project
 tags: [pharo, agentic, pharo-agent]
 authors: [gabriel-darbord]
@@ -58,18 +58,18 @@ The agent chooses its steps on its own, each a tool call or a skill. None of the
 
 You only need [Node.js](https://nodejs.org/) on your machine. The plugin's [README](https://github.com/Evref-BL/pharo-agent-plugin#readme) gives the versions it needs and the current instructions for each agent host.
 
-In Claude Code, add the marketplace and install the plugin:
+In Claude Code 2.1.275 or later, one command adds the plugin's marketplace and installs it:
 
 ```text
-/plugin marketplace add Evref-BL/pharo-agent-plugin
-/plugin install pharo-agent@evref-bl
+/plugin install pharo-agent --marketplace Evref-BL/pharo-agent-plugin
 ```
+
+Claude Code updates plugins from marketplaces other than Anthropic's only when you ask. To have it fetch each release on its own, open `/plugin`, go to **Marketplaces**, select `evref-bl` and enable auto-update: a new release then loads in your next session. The Claude desktop app keeps plugin updates off, so there, update it from a terminal with `claude plugin update pharo-agent@evref-bl`.
 
 Installing writes nothing into your project: no configuration file, no copied guidance. The plugin is best enabled only in the projects where you work with Pharo, so that your other projects and conversations do not get its tools. For that, install it for the project, in each clone, from a shell:
 
 ```sh
-claude plugin marketplace add Evref-BL/pharo-agent-plugin
-claude plugin install pharo-agent@evref-bl --scope project
+claude plugin install pharo-agent --marketplace Evref-BL/pharo-agent-plugin --scope project
 ```
 
 Codex and OpenCode do not take the whole plugin, so its installer writes what each needs into the project instead: the skills, and the server entry that runs PLexus. Run it in the project:
