@@ -15,6 +15,9 @@
 				// Mermaid wraps a node's label at 120 pixels, which breaks a package name of
 				// eighteen characters in two. Labels break where their source says, with <br/>.
 				flowchart: { wrappingWidth: 240 },
+				// A sequence diagram wider than the column is drawn smaller, its text with it: narrow
+				// participants, and no second row of them at the bottom.
+				sequence: { mirrorActors: false, width: 110, height: 44, actorMargin: 30, boxMargin: 8, noteMargin: 8 },
 				themeVariables: {
 					darkMode: dark,
 					background: color('--surface'),
@@ -28,6 +31,9 @@
 					clusterBkg: color('--bg'),
 					clusterBorder: color('--border'),
 					edgeLabelBackground: color('--surface'),
+					noteBkgColor: color('--accent-soft'),
+					noteTextColor: color('--text'),
+					noteBorderColor: color('--border'),
 				},
 			});
 			for (const diagram of diagrams) {

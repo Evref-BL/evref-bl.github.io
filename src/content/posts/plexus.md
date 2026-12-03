@@ -2,7 +2,7 @@
 title: "PLexus: as many Pharo images as your agent needs"
 description: Why one Pharo image is not enough for an AI agent, and how PLexus creates, starts, stops and deletes images with Pharo MCP inside, and gives the agent all their tools through a single server.
 date: 2026-11-24
-updated: 2026-12-01
+updated: 2026-12-03
 kind: project
 tags: [pharo, agentic, plexus]
 authors: [gabriel-darbord]
@@ -39,13 +39,15 @@ flowchart LR
   class a,b,c green
 ```
 
-But each of those images has to be set up by hand. Someone creates the image, loads Pharo MCP into it, picks a free port, starts the server, and declares that port to the agent host. Then, at the end of the task, someone stops and deletes the image, and removes it from the host's configuration. For images that only live as long as a task, that is a lot of work, and the agent cannot do any of it itself.
+But each of those images has to be set up by hand: create it, load Pharo MCP, pick a free port, start the server, declare the port to the agent host, and undo all of it at the end of the task. For images that only live as long as a task, that is a lot of work, and the agent cannot do any of it itself.
 
 ## What PLexus does
 
 PLexus has two jobs.
 
-**It manages images.** It lists the templates an image can be made from, and creates, starts, stops, deletes and lists images. An image it creates from a template already holds Pharo MCP, and starting an image answers once that server does.
+**It manages images.** It lists the templates an image can be made from, and creates, starts, stops, deletes and lists images, so an agent can take an image through its whole life on its own:
+
+![The life of an image: image_create makes a running image, or a stopped one with start: false; image_stop and image_start move it between running and stopped; image_delete removes a stopped image, or a running one with stop: true.](../../assets/posts/plexus/image-life.drawio.svg)
 
 **It forwards tool calls.** PLexus is itself an MCP server, the only one the agent host needs to know. Its tool list holds its own tools for managing images, followed by the tools that each running image lists. Each image's tool gets one more argument, `image`, which names the image the call is for. PLexus finds where that image's server listens and passes the call on:
 
@@ -64,9 +66,7 @@ flowchart LR
   class a,b,c green
 ```
 
-The agent names images, never ports: only PLexus knows where each image's server listens. When only one image runs, it may even leave the name out. And when the agent starts, stops or deletes an image, PLexus sends the host `notifications/tools/list_changed`, a notification that the [protocol defines](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#list-changed-notification) for when a server's tools change. A host that handles it lists the tools again, so the image's tools appear or go away during the session.
-
-So the agent can do the whole cycle on its own: create an image for its task, start it, work in it with the image's tools, and stop and delete it when the task is done.
+The agent names images, never ports: only PLexus knows where each image's server listens. When only one image runs, it may even leave the name out.
 
 ## From the agent to the image
 
@@ -75,22 +75,129 @@ Here is how the pieces fit together, from the agent down to the images:
 ![From the agent to the image: the agent host talks to PLexus over stdio; PLexus talks to Pharo MCP, inside the Pharo image, over Streamable HTTP, and creates, starts, stops and deletes the image.](../../assets/posts/plexus/agent-to-image.drawio.svg)
 
 - The **agent host** launches PLexus as a subprocess, and exchanges MCP messages with it through its standard input and output (stdio).
-- **PLexus** decides what to do: manage an image itself, or forward a call to one. To manage images, it downloads their templates and virtual machines, and starts and stops the processes that run them.
+- **PLexus** decides what to do: manage an image itself, or forward a call to one.
 - **Pharo MCP**, inside each running image, answers the calls PLexus forwards to it, over Streamable HTTP.
 
 ## How PLexus works
 
-A few design choices shape how PLexus behaves.
+Each tool is a short exchange between the agent host, PLexus and the image. Here are the four that take an image through its life.
 
-**Images come from Pharo Launcher's templates.** PLexus reads the catalog that [Pharo Launcher](https://pharo-project.github.io/pharo-launcher/) publishes, so it offers the same templates, the official Pharo versions, Moose and others, without Pharo Launcher installed. It downloads the virtual machine each image needs from files.pharo.org, as Pharo Launcher does. The first time an image is created from a template, PLexus builds a **base**: the template with the Pharo MCP release that PLexus pins, loaded and saved. So the first create is slow. Later creates from the same template, with the same Pharo MCP release, copy that base and are fast, as if served from a cache. From the command line or the library, an image can instead be built by a script of your own, for example to load Pharo MCP from your own checkout.
+### Creating an image: the base is a cache
 
-**PLexus remembers nothing that can change behind its back.** An image is a directory, and it exists as long as that directory does. A running image is a process, and it runs as long as that process does. Each time it is asked, PLexus looks at the directories and at the running processes, rather than at a record it kept. So an answer is never older than the call that gave it: if you stop an image yourself, or if it crashes, the next call sees it.
+Images are made from the templates that [Pharo Launcher](https://pharo-project.github.io/pharo-launcher/) offers, the official Pharo versions, Moose and others. PLexus reads the catalog Pharo Launcher publishes and downloads what it lists, without Pharo Launcher installed.
 
-**Each project sees its own images.** Here, a project is the directory you start the agent host in, usually the checkout of the repository you work on. The host gives that directory to PLexus when it starts it, and the directory's name becomes the **scope** of the project's images. Two projects can each have an image called `dev`: they are different images, and neither project sees the other's. Two directories with the same name, though, share their images.
+Loading Pharo MCP into an image takes minutes. So the first create from a template builds a **base**: the template with the Pharo MCP release that PLexus pins, loaded and saved. Every later create from that template copies the base, in seconds:
 
-**Stopping does not save, unless asked.** A stopped image starts again as it was last saved. To keep the work done in an image, the agent asks the stop to save it.
+```mermaid
+sequenceDiagram
+  accTitle: Creating an image, and the base that makes it fast
+  participant host-purple as Agent host
+  participant plexus-orange as PLexus
+  participant catalog as Catalog
+  participant bases as Base cache
+  participant image-green as Image dev
+  host-purple->>plexus-orange: image_create dev
+  plexus-orange->>catalog: find the template
+  opt first create from this template
+    plexus-orange->>catalog: download the template,<br/>and its VM if new
+    plexus-orange->>bases: build the base:<br/>load Pharo MCP, save
+    Note over plexus-orange,bases: minutes
+  end
+  plexus-orange->>image-green: copy the base
+  Note over bases,image-green: seconds
+  plexus-orange->>image-green: start it, as below
+  plexus-orange-->>host-purple: dev runs
+```
 
-**PLexus forwards the image's tools without knowing them.** It passes on whatever each image lists, as it is. An image with an older or newer Pharo MCP, or with your own project's tools, is served all the same, and a tool that Pharo MCP adds or changes needs no change in PLexus. The one tool PLexus calls itself is the image's `evaluate` tool, to ask an image to quit, or to save and quit, when it stops it.
+A new release of PLexus that pins another Pharo MCP release builds new bases, and the bases no create has used for a while are removed. From the command line or the library, an image can instead be built by a script of your own, for example to load Pharo MCP from your own checkout.
+
+### Starting an image
+
+The image's server takes a port the system finds free, so images never compete for one, and writes it in the image's directory:
+
+```mermaid
+sequenceDiagram
+  accTitle: Starting an image
+  participant host-purple as Agent host
+  participant plexus-orange as PLexus
+  participant image-green as Image dev
+  host-purple->>plexus-orange: image_start dev
+  plexus-orange->>image-green: launch its VM
+  Note over image-green: starts Pharo MCP<br/>on a free port, and<br/>writes the port in<br/>its directory
+  plexus-orange->>image-green: is the server answering?
+  image-green-->>plexus-orange: yes
+  plexus-orange-->>host-purple: dev runs
+  plexus-orange-)host-purple: tools changed
+  host-purple->>plexus-orange: tools/list
+  plexus-orange->>image-green: tools/list
+  image-green-->>plexus-orange: its tools
+  plexus-orange-->>host-purple: PLexus's tools,<br/>then dev's
+```
+
+PLexus says that its tools changed with `notifications/tools/list_changed`, the notification the [protocol defines](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#list-changed-notification) for that. A host that handles it lists the tools again, so the image's tools appear during the session. Stopping and deleting an image send it too, and its tools go away.
+
+### Calling an image's tool
+
+PLexus remembers nothing that can change behind its back. An image is a directory, and a running image is a process: at each call, PLexus asks the system whether the image's VM still runs, rather than trust a record it kept. So if you stop an image yourself, or if it crashes, the next call sees it.
+
+```mermaid
+sequenceDiagram
+  accTitle: A call to an image's tool
+  participant host-purple as Agent host
+  participant plexus-orange as PLexus
+  participant system as System
+  participant image-green as Image dev
+  host-purple->>plexus-orange: method_compile,<br/>image dev
+  Note over plexus-orange: reads dev's port<br/>and VM from<br/>its directory
+  plexus-orange->>system: does that VM<br/>still run?
+  system-->>plexus-orange: yes
+  plexus-orange->>image-green: method_compile
+  image-green-->>plexus-orange: the result
+  plexus-orange-->>host-purple: the result, as it is
+```
+
+PLexus passes on each image's tools and answers as they are, without knowing them. An image with an older or newer Pharo MCP, or with your own project's tools, is served all the same, and a tool that Pharo MCP adds or changes needs no change in PLexus.
+
+### Stopping an image
+
+Stopping does not save, unless asked: a stopped image starts again as it was last saved. To stop an image, PLexus calls two of its tools itself:
+
+```mermaid
+sequenceDiagram
+  accTitle: Stopping an image
+  participant host-purple as Agent host
+  participant plexus-orange as PLexus
+  participant image-green as Image dev
+  host-purple->>plexus-orange: image_stop dev
+  opt save
+    plexus-orange->>image-green: save
+    image-green-->>plexus-orange: saved
+  end
+  plexus-orange->>image-green: evaluate: quit
+  Note over image-green: quits, or is<br/>killed if it does<br/>not in time
+  plexus-orange-->>host-purple: dev is stopped
+  plexus-orange-)host-purple: tools changed
+```
+
+### Each project sees its own images
+
+Here, a project is the directory you start the agent host in, usually the checkout of the repository you work on. The host gives that directory to PLexus, and its name becomes the **scope** of the project's images. Two projects can each have an image called `dev`: they are different images, and neither project sees the other's. Two directories with the same name, though, share their images.
+
+```mermaid
+flowchart LR
+  accTitle: Each project sees the images of its scope
+  shop(["~/work/shop"]) --> shopImages
+  blog(["~/work/blog"]) --> blogImages
+  subgraph shopImages["scope shop"]
+    sdev["dev"]
+    sfix["fix-cart"]
+  end
+  subgraph blogImages["scope blog"]
+    bdev["dev"]
+  end
+  classDef green fill:#d5e8d4,stroke:#82b366,color:#000
+  class sdev,sfix,bdev green
+```
 
 ## Three ways to use it
 
