@@ -185,6 +185,29 @@ figure.diagram {
 	margin-inline: 0;
 }
 
+/* A sequence diagram's participant whose name ends in -purple, -orange or -green is drawn as
+   flowcharts draw the classes of those names, in both themes. Mermaid styles the diagram by its
+   id, which only !important outranks. */
+pre.mermaid g[data-id$='-purple'] > rect.actor {
+	fill: #e1d5e7 !important;
+	stroke: #9673a6 !important;
+}
+
+pre.mermaid g[data-id$='-orange'] > rect.actor {
+	fill: #ffe6cc !important;
+	stroke: #d79b00 !important;
+}
+
+pre.mermaid g[data-id$='-green'] > rect.actor {
+	fill: #d5e8d4 !important;
+	stroke: #82b366 !important;
+}
+
+pre.mermaid :is(g[data-id$='-purple'], g[data-id$='-orange'], g[data-id$='-green']) > text.actor,
+pre.mermaid :is(g[data-id$='-purple'], g[data-id$='-orange'], g[data-id$='-green']) > text.actor tspan {
+	fill: #000 !important;
+}
+
 figure.diagram svg {
 	max-width: 100%;
 	height: auto;
