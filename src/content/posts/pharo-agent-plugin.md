@@ -1,8 +1,8 @@
 ---
 title: "The pharo-agent plugin: Pharo for your coding agent, in one install"
-description: What an agent plugin is, and how the pharo-agent plugin brings Pharo MCP, PLexus and their guidance to Claude Code, Codex and OpenCode in one install.
+description: What an agent plugin is, and how the pharo-agent plugin brings Pharo MCP, PLexus and their guidance to your coding agent in one install.
 date: 2026-11-24
-updated: 2026-12-02
+updated: 2026-12-04
 kind: project
 tags: [pharo, agentic, pharo-agent]
 authors: [gabriel-darbord]
@@ -44,9 +44,9 @@ Each plugin release pins one release of PLexus and one of Pharo MCP, which were 
 
 Say you ask the agent to fix a failing test in your Pharo project. Here is what it may do, with nothing set up beforehand:
 
-1. It reads the Pharo guide, which tells it how to proceed.
+1. It lists the project's images, and finds none yet. PLexus's instructions, which the host reads when the session starts, and each tool's description tell it how to proceed.
 2. It creates an image for the fix from a Pharo template, and starts it, in the background or with its window open, as you prefer.
-3. It loads your project into the image, from your Git checkout.
+3. It loads your project into the image, from your Git checkout, which the new image already has attached.
 4. It runs the failing test, reads the code involved, and finds its senders.
 5. It fixes the method. Pharo compiles it, and the agent runs the tests again.
 6. You review the fix and commit it, in the image with Iceberg, or in your checkout once the agent has written the fix there.
@@ -72,18 +72,32 @@ Installing writes nothing into your project: no configuration file, no copied gu
 claude plugin install pharo-agent --marketplace Evref-BL/pharo-agent-plugin --scope project
 ```
 
-Codex and OpenCode do not take the whole plugin, so its installer writes what each needs into the project instead: the skills, and the server entry that runs PLexus. Run it in the project:
+In VS Code, Copilot's agent takes the whole plugin too. In the chat, add the plugin's marketplace, then install the plugin from it:
 
-```sh
-npx --yes @evref-bl/pharo-agent@latest install --host codex
-npx --yes @evref-bl/pharo-agent@latest install --host opencode
+```text
+/plugin marketplace add Evref-BL/pharo-agent-plugin
+/plugin install pharo-agent@evref-bl
 ```
 
-Committed, these files give every clone the same setup. The README says what each host needs beyond that.
+Other agent hosts do not take the whole plugin, so its installer writes what they need into the project instead: the skills, and the server entry that runs PLexus. Run it in the project:
+
+```sh
+npx --yes @evref-bl/pharo-agent@latest install
+```
+
+It writes the skills in `.agents/skills` and the server in `.mcp.json`, which most hosts read. A host that reads them elsewhere takes `--host`, such as `--host codex` for Codex or `--host opencode` for OpenCode: the README lists the others, and what each host needs beyond that. Committed, these files give every clone the same setup.
 
 ## Tell us what you need
 
-The tools change as we learn how agents use them, and your experience helps. When a tool failed, misled the agent or needed a workaround, the agent offers once to run the plugin's feedback skill. The skill has it look back over the session's tool calls, draft issues for the tools' maintainers, check that they were not already reported, and file only the ones you name. You can also open issues directly in the repositories of [the plugin](https://github.com/Evref-BL/pharo-agent-plugin/issues), [PLexus](https://github.com/Evref-BL/PLexus/issues) and [Pharo MCP](https://github.com/Evref-BL/MCP/issues).
+The tools change as we learn how agents use them, and your experience helps. When a tool failed, misled the agent or needed a workaround, the agent offers once to run the plugin's feedback skill. The skill has it look back over the session's tool calls, draft issues for the tools' maintainers, check that they were not already reported, and file only the ones you name.
+
+When the tools misbehave in a Claude Code session, the plugin's `report` command builds a page of that session: each tool call with its arguments and answer, the plugin's and PLexus's versions, and what the session's images logged. The page holds your prompts, so it stays on your machine, and its **Export view** saves only what you tick as a report to attach to an issue:
+
+```sh
+npx --yes @evref-bl/pharo-agent@latest report --session latest
+```
+
+You can also open issues directly in the repositories of [the plugin](https://github.com/Evref-BL/pharo-agent-plugin/issues), [PLexus](https://github.com/Evref-BL/PLexus/issues) and [Pharo MCP](https://github.com/Evref-BL/MCP/issues).
 
 ## Learn more
 

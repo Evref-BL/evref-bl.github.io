@@ -2,7 +2,7 @@
 title: "PLexus: as many Pharo images as your agent needs"
 description: Why one Pharo image is not enough for an AI agent, and how PLexus creates, starts, stops and deletes images with Pharo MCP inside, and gives the agent all their tools through a single server.
 date: 2026-11-24
-updated: 2026-12-03
+updated: 2026-12-04
 kind: project
 tags: [pharo, agentic, plexus]
 authors: [gabriel-darbord]
@@ -111,6 +111,8 @@ sequenceDiagram
 
 A new release of PLexus that pins another Pharo MCP release builds new bases, and the bases no create has used for a while are removed. From the command line or the library, an image can instead be built by a script of your own, for example to load Pharo MCP from your own checkout.
 
+An image can also be a copy of another one: an image of yours from Pharo Launcher, with your project already loaded, or one of the project's images, to try a risky change on a copy of your work. PLexus only reads the image it copies, as it was last saved, so the copy can be made while that image runs.
+
 ### Starting an image
 
 The image's server takes a port the system finds free, so images never compete for one, and writes it in the image's directory:
@@ -134,7 +136,7 @@ sequenceDiagram
   plexus-orange-->>host-purple: PLexus's tools,<br/>then dev's
 ```
 
-PLexus says that its tools changed with `notifications/tools/list_changed`, the notification the [protocol defines](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#list-changed-notification) for that. A host that handles it lists the tools again, so the image's tools appear during the session. Stopping and deleting an image send it too, and its tools go away.
+PLexus says that its tools changed with `notifications/tools/list_changed`, the notification the [protocol defines](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#list-changed-notification) for that. A host that handles it lists the tools again, so the image's tools appear during the session. Stopping and deleting an image send it too, and its tools go away. An image also tells PLexus when its own tools change, as loading a project with tools of its own does, and PLexus passes that on to the host.
 
 ### Calling an image's tool
 
@@ -181,18 +183,20 @@ sequenceDiagram
 
 ### Each project sees its own images
 
-Here, a project is the directory you start the agent host in, usually the checkout of the repository you work on. The host gives that directory to PLexus, and its name becomes the **scope** of the project's images. Two projects can each have an image called `dev`: they are different images, and neither project sees the other's. Two directories with the same name, though, share their images.
+Here, a project is the directory you start the agent host in, usually the checkout of the repository you work on. That directory gives the **scope** of the project's images: its name and a hash of its path, such as `shop.3fa9c1d2`. Two projects can each have an image called `dev`: they are different images, and neither project sees the other's, even when their directories have the same name.
+
+Most hosts give that directory to PLexus when they start it. PLexus asks a host that does not: for the directories it gives as MCP roots, or else for the agent to name the directory in its first call.
 
 ```mermaid
 flowchart LR
   accTitle: Each project sees the images of its scope
   shop(["~/work/shop"]) --> shopImages
   blog(["~/work/blog"]) --> blogImages
-  subgraph shopImages["scope shop"]
+  subgraph shopImages["scope shop.3fa9c1d2"]
     sdev["dev"]
     sfix["fix-cart"]
   end
-  subgraph blogImages["scope blog"]
+  subgraph blogImages["scope blog.8e41b07a"]
     bdev["dev"]
   end
   classDef green fill:#d5e8d4,stroke:#82b366,color:#000
@@ -203,19 +207,19 @@ flowchart LR
 
 PLexus is a [Node.js](https://nodejs.org/) package, [`@evref-bl/plexus`](https://www.npmjs.com/package/@evref-bl/plexus), which you can use in three ways:
 
-- **As an MCP server for an agent host**, with `plexus mcp`. The host starts it and passes the project's directory:
+- **As an MCP server for an agent host**, with `plexus mcp`. The host starts it and passes the project's directory, or the environment variable that holds it with `--project-env`. Given neither, PLexus asks the host, as above:
 
   ```json
   { "mcpServers": { "plexus": { "command": "plexus", "args": ["mcp", "--project", "/path/to/MyProject"] } } }
   ```
 
   Each agent host has its own configuration format; this one is Claude Code's.
-- **As a command line**, with `plexus image create`, `start`, `stop` and the others, whose results are JSON, for your own scripts.
+- **As a command line**, with `plexus image create`, `start`, `stop`, `logs` and the others, whose results are JSON, for your own scripts.
 - **As a library**, in a Node.js program of your own.
 
 You only need Node.js installed: PLexus downloads the templates and the virtual machines itself. The [README](https://github.com/Evref-BL/PLexus#readme) gives the versions, and the [commands page](https://github.com/Evref-BL/PLexus/blob/main/docs/commands.md) every command and what each one answers.
 
-If you use Claude Code, Codex or OpenCode, you do not need to set PLexus up yourself: the next post presents [the pharo-agent plugin](/posts/pharo-agent-plugin/), which sets PLexus up along with everything else in one step.
+Whatever your agent host, you do not need to set PLexus up yourself: the next post presents [the pharo-agent plugin](/posts/pharo-agent-plugin/), which sets PLexus up along with everything else in one step.
 
 ## Learn more
 
