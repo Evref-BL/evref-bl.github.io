@@ -47,7 +47,9 @@ PLexus has two jobs.
 
 **It manages images.** It lists the templates an image can be made from, and creates, starts, stops, deletes and lists images, so an agent can take an image through its whole life on its own:
 
-![The life of an image: image_create makes a running image, or a stopped one with start: false; image_stop and image_start move it between running and stopped; image_delete removes a stopped image, or a running one with stop: true.](../../assets/posts/plexus/image-life.drawio.svg)
+![The life of an image: image_create makes a running image, or a stopped one with start: false; image_stop and image_start move it between running and stopped; image_delete removes a stopped image, or a running one with stop: true; image_stop deletes a disposable image.](../../assets/posts/plexus/image-life.drawio.svg)
+
+An image made only for a check, which will hold no work to keep, is created disposable: its first stop deletes it.
 
 **It forwards tool calls.** PLexus is itself an MCP server, the only one the agent host needs to know. Its tool list holds its own tools for managing images, followed by the tools that each running image lists. Each image's tool gets one more argument, `image`, which names the image the call is for. PLexus finds where that image's server listens and passes the call on:
 
@@ -106,8 +108,13 @@ sequenceDiagram
   plexus-orange->>image-green: copy the base
   Note over bases,image-green: seconds
   plexus-orange->>image-green: start it, as below
+  opt the project is a Git checkout
+    plexus-orange->>image-green: attach the checkout
+  end
   plexus-orange-->>host-purple: dev runs
 ```
+
+When the project is a Git checkout, the new image has it attached, so the code the agent exports from the image lands in the project's files.
 
 A new release of PLexus that pins another Pharo MCP release builds new bases, and the bases no create has used for a while are removed. From the command line or the library, an image can instead be built by a script of your own, for example to load Pharo MCP from your own checkout.
 
@@ -158,7 +165,7 @@ sequenceDiagram
   plexus-orange-->>host-purple: the result, as it is
 ```
 
-PLexus passes on each image's tools and answers as they are, without knowing them. An image with an older or newer Pharo MCP, or with your own project's tools, is served all the same, and a tool that Pharo MCP adds or changes needs no change in PLexus.
+PLexus passes on each image's tools and answers as they are, without knowing them. It tells each image which agent host it serves, so the image lists the tools it would list for that host directly. An image with an older or newer Pharo MCP, or with your own project's tools, is served all the same, and a tool that Pharo MCP adds or changes needs no change in PLexus.
 
 ### Stopping an image
 

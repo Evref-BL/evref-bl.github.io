@@ -34,7 +34,7 @@ Here is how the pieces fit together, from the agent down to the Pharo images. Th
 | Layer | What it does |
 | --- | --- |
 | **Agent host** | Calls the model, starts PLexus, and sends it the tool calls the model asks for. |
-| **Skills** | Tell the agent how to work in Pharo, and which tool fits a task. |
+| **Skills** | Tell the agent how to carry out tasks such as loading a project, moving code between the image and its files, or reproducing a CI failure. |
 | **PLexus** | Manages the images, from the templates and virtual machines it downloads, and forwards each call for an image to that image. |
 | **Pharo MCP** | Runs inside each image, and answers the calls through the Pharo IDE, such as its compiler, refactorings and tests. |
 
