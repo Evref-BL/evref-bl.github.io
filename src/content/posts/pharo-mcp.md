@@ -187,22 +187,27 @@ The exact list changes from one release to the next. We add, rename and remove t
 
 ## Advertised and discoverable tools
 
-Every tool description the host gives the model takes room in its context, and costs tokens before any work starts. With many tools, listing them all would fill the context with descriptions the model may never need. So Pharo MCP shows its tools in two ways:
+Every tool description the host gives the model takes room in its context, and costs tokens before any work starts. How much depends on the host:
 
-| | How the model learns of them | Which tools |
+- Some hosts, such as Claude Code and Codex, **search their tools themselves**: they give the model only the tools' names, and load a tool's description when the model looks for it. Listing every tool costs them little.
+- Other hosts give the model every description they get, so a long list fills the context with descriptions the model may never need.
+
+So Pharo MCP shows its tools in two ways:
+
+| | How the model learns of them | By default |
 | --- | --- | --- |
-| **Advertised** | In the server's answer to `tools/list`, which the host reads when it connects | The tools most tasks need |
-| **Discoverable** | By searching the server's catalog, when needed | Every other tool, including the ones from your own projects |
+| **Advertised** | In the server's answer to `tools/list`, which the host reads when it connects | Every tool, to a host that searches its tools itself; to another host, the tools most tasks need and the catalog tools |
+| **Discoverable** | By searching the server's catalog, through the catalog tools | To a host that does not search its tools, every other tool, a project's own tools among them |
 
-A few **catalog tools**, which are advertised, connect the two: they search the catalog, show one tool's description and input schema, and call any tool of the catalog by its name. An agent that needs a specialised tool searches for it, reads its description, and calls it. Until then, the descriptions of the discoverable tools take no room in the context.
+The **catalog tools** search the catalog, show one tool's description and input schema, and call any tool of the catalog by its name. An agent that needs a specialised tool searches for it, reads its description, and calls it; until then, the descriptions of the discoverable tools take no room in the context. A host that searches its tools itself is not shown the catalog tools, whose search would be a second one behind its own.
 
-Some hosts, such as Claude Code and Codex, search their tools themselves: they give the model only the tools' names, and load a tool's description when the model looks for it. Pharo MCP shows such a host every tool, without the catalog tools, whose search would be a second one behind the host's own.
-
-Which tools are advertised is a default, not a rule. You can change it, for every image you run, in a small configuration file: [Shaping the server's surface](https://github.com/Evref-BL/MCP/blob/main/docs/user/building-on-mcp.md#shaping-the-servers-surface) explains how.
+These are only defaults. A project's tool can ask to be advertised, and you choose which tools are advertised, for every image you run, in a small configuration file: [Shaping the server's surface](https://github.com/Evref-BL/MCP/blob/main/docs/user/building-on-mcp.md#shaping-the-servers-surface) explains how.
 
 ## Guidance for agents
 
-Tools alone are not enough. An agent also needs to know how to work in Pharo: that the image and the files on disk are two different things, that Git sees a change made in the image only once it is written to the files, or which tool fits a task. Pharo MCP therefore gives agents guidance along with its tools. Most of it is in the tools themselves: a tool's description says when to use it, and its answer what to do next, so the agent reads each rule when it applies. The rest is a short guide and **skills**. A skill is a set of instructions for one kind of task, such as loading a project or reproducing a CI failure, which the agent loads only when its task matches the skill's description.
+Tools alone are not enough. An agent also needs to know how to work in Pharo: that the image and the files on disk are two different things, that Git sees a change made in the image only once it is written to the files, or which tool fits a task. Pharo MCP therefore gives agents guidance along with its tools. Most of it is in the tools themselves: a tool's description says when to use it, and its answer what to do next, so the agent reads each rule when it applies.
+
+This is how a RESTful web API guides its clients: each answer carries links to the actions that make sense next, so a client follows them rather than knowing the whole API beforehand. Roy Fielding called it "hypermedia as the engine of application state" [@fielding2000, §5.1.5]. In Pharo MCP, the links are tool names that a model reads: `widget_list`'s description above points to `widget_get`, and a compile that finds critiques says that `method_get` shows the method as stored. What the tools do not carry is in a short guide and in **skills**. A skill is a set of instructions for one kind of task, such as loading a project or reproducing a CI failure, which the agent loads only when its task matches the skill's description.
 
 The [README](https://github.com/Evref-BL/MCP#agent-templates) explains how to install the guide and the skills into a project, for any agent host. The [pharo-agent plugin](/posts/pharo-agent-plugin/) carries the same guidance, so its users have nothing to install.
 
