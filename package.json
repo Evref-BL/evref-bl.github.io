@@ -13,7 +13,7 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@gabriel-darbord/astro-blog-theme": "git+https://github.com/Gabriel-Darbord/astro-blog-theme.git#v0.1.0",
+    "@gabriel-darbord/astro-blog-theme": "git+https://github.com/Gabriel-Darbord/astro-blog-theme.git#v0.2.0",
     "astro": "^7.4.13",
     "sharp": "^0.35.0"
   },
