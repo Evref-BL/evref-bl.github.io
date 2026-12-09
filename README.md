@@ -16,10 +16,14 @@ A pull request builds the site. A push to `main` publishes it to GitHub Pages.
 
 ## Layout
 
-- `src/content/posts/`: the posts, one Markdown or MDX file each. `src/content.config.ts` defines their frontmatter.
-- `src/content/authors.yaml`, `src/content/series.yaml`: the authors and series that posts name.
-- `src/consts.ts`: the site's name and the kinds of post.
-- `src/pages/`: one file per kind of page. Every list of posts goes through `src/components/PostList.astro`.
+The pages, styles and Markdown plugins come from the theme [astro-blog-theme](https://github.com/Gabriel-Darbord/astro-blog-theme), which other blogs share; `package.json` names its version, a tag of its repository. This repository holds the content and the settings:
+
+- `blog.config.ts`: the site's name, logo, links and kinds of post.
+- `src/content/posts/`: the posts, one Markdown or MDX file each; their images in `src/assets/posts/`.
+- `src/content/authors.yaml`, `src/content/series.yaml`: the authors and series that posts name. `src/content/references.bib`: what posts cite.
+- `public/`: the favicon and the logo.
+
+A change to how the site looks or works belongs in the theme.
 
 ## For agents
 

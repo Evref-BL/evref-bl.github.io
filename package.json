@@ -8,27 +8,17 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.4.10",
-    "@astrojs/mdx": "^8.1.6",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.6",
-    "@citation-js/core": "^0.9.0",
-    "@citation-js/plugin-bibtex": "^0.9.0",
-    "@citation-js/plugin-csl": "^0.9.0",
+    "@gabriel-darbord/astro-blog-theme": "git+https://github.com/Gabriel-Darbord/astro-blog-theme.git#v0.1.0",
     "astro": "^7.4.13",
-    "astro-expressive-code": "^0.44.4",
-    "mermaid": "^12.3.0",
-    "satteri": "^0.11.7",
     "sharp": "^0.35.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "pagefind": "^1.6.0",
     "typescript": "^6.0.3"
   },
   "private": true
