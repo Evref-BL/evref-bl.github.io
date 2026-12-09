@@ -5,7 +5,7 @@ export default defineBlogConfig({
 	description: 'Guides, experiments and projects from the Evref-BL project.',
 	tagline: 'Guides, experiments and projects from the Evref-BL project. Our code is on <a href="https://github.com/Evref-BL">GitHub</a>.',
 	lang: 'en',
-	palette: 'evref',
+	palette: 'catppuccin',
 	logo: { src: '/logo.svg', hidesTitleOnPhones: true },
 	kinds: {
 		guide: { label: 'Guide', plural: 'Guides', path: 'guides', intro: 'How to do something with our tools, step by step. Guides are kept up to date.', colour: 'green' },
